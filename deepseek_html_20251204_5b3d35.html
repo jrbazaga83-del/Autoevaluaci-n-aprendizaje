@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Autoevaluación de Aprendizaje</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f9fc;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        @media (min-width: 992px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #2c3e50;
+        }
+        
+        .section-title i {
+            margin-right: 12px;
+            font-size: 1.5rem;
+        }
+        
+        h2 {
+            font-size: 1.6rem;
+        }
+        
+        h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #4a6491;
+        }
+        
+        /* Estilos para la rúbrica */
+        .rubric-item {
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .rubric-header {
+            background-color: #4a6491;
+            color: white;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        
+        .rubric-header:hover {
+            background-color: #3a5481;
+        }
+        
+        .rubric-header i {
+            transition: transform 0.3s;
+        }
+        
+        .rubric-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            background-color: #f9fbfd;
+        }
+        
+        .rubric-content.open {
+            max-height: 500px;
+        }
+        
+        .rubric-levels {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 20px;
+        }
+        
+        .level {
+            padding: 15px 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .level-1 {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .level-2 {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .level-3 {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .level-4 {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .level-title {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .level-desc {
+            font-size: 0.8rem;
+            font-weight: normal;
+        }
+        
+        /* Estilos para la autoevaluación semáforo */
+        .traffic-light-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .traffic-light {
+            width: 120px;
+            height: 320px;
+            background-color: #333;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 25px 0;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .light {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: #444;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .light:hover {
+            transform: scale(1.05);
+        }
+        
+        .light.active {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+        }
+        
+        .red {
+            background-color: #c0392b;
+        }
+        
+        .red.active {
+            background-color: #e74c3c;
+        }
+        
+        .yellow {
+            background-color: #d4ac0d;
+        }
+        
+        .yellow.active {
+            background-color: #f1c40f;
+        }
+        
+        .green {
+            background-color: #28b463;
+        }
+        
+        .green.active {
+            background-color: #2ecc71;
+        }
+        
+        .light-labels {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .light-label {
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+        }
+        
+        .light-label.active-label {
+            background-color: #eef7ff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-color: #4a6491;
+            transform: translateY(-2px);
+        }
+        
+        .selected-status {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .status-red {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 5px solid #c62828;
+        }
+        
+        .status-yellow {
+            background-color: #fff8e1;
+            color: #ff8f00;
+            border-left: 5px solid #ff8f00;
+        }
+        
+        .status-green {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid #2e7d32;
+        }
+        
+        /* Estilos para el diario de aprendizaje */
+        .flip-card {
+            perspective: 1000px;
+            height: 350px;
+            margin-top: 20px;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .flip-card-front {
+            background-color: #4a6491;
+            color: white;
+        }
+        
+        .flip-card-back {
+            background-color: white;
+            color: #333;
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+        }
+        
+        .diario-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .flip-btn {
+            background-color: white;
+            color: #4a6491;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        
+        .flip-btn:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: none;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #4a6491;
+            box-shadow: 0 0 0 2px rgba(74, 100, 145, 0.2);
+        }
+        
+        .date-display {
+            margin-top: 15px;
+            font-style: italic;
+            color: #666;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+        
+        .instructions h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .status-message {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-chalkboard-teacher"></i> Sistema de Autoevaluación</h1>
+        <p class="subtitle">Herramienta interactiva para seguimiento y reflexión del aprendizaje</p>
+    </header>
+    
+    <div class="container">
+        <div>
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-list-ol"></i>
+                    <h2>Rúbrica Interactiva (4 Niveles)</h2>
+                </div>
+                <p>Selecciona cada criterio para ver los diferentes niveles de desempeño:</p>
+                
+                <div class="rubric-item">
+                    <div class="rubric-header" onclick="toggleRubric(1)">
+                        <span><strong>Comprensión del concepto</strong></span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="rubric-content" id="rubric-1">
+                        <div class="rubric-levels">
+                            <div class="level level-1">
+                                <div class="level-title">Nivel 1</div>
+                                <div class="level-desc">No comprende el concepto básico</div>
+                            </div>
+                            <div class="level level-2">
+                                <div class="level-title">Nivel 2</div>
+                                <div class="level-desc">Comprende aspectos básicos con ayuda</div>
+                            </div>
+                            <div class="level level-3">
+                                <div class="level-title">Nivel 3</div>
+                                <div class="level-desc">Comprende el concepto y lo aplica con cierta autonomía</div>
+                            </div>
+                            <div class="level level-4">
+                                <div class="level-title">Nivel 4</div>
+                                <div class="level-desc">Comprende profundamente y aplica en nuevos contextos</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rubric-item">
+                    <div class="rubric-header" onclick="toggleRubric(2)">
+                        <span><strong>Aplicación de habilidades</strong></span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="rubric-content" id="rubric-2">
+                        <div class="rubric-levels">
+                            <div class="level level-1">
+                                <div class="level-title">Nivel 1</div>
+                                <div class="level-desc">No aplica las habilidades requeridas</div>
+                            </div>
+                            <div class="level level-2">
+                                <div class="level-title">Nivel 2</div>
+                                <div class="level-desc">Aplica habilidades con supervisión constante</div>
+                            </div>
+                            <div class="level level-3">
+                                <div class="level-title">Nivel 3</div>
+                                <div class="level-desc">Aplica habilidades de forma independiente</div>
+                            </div>
+                            <div class="level level-4">
+                                <div class="level-title">Nivel 4</div>
+                                <div class="level-desc">Aplica habilidades de forma creativa y eficiente</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rubric-item">
+                    <div class="rubric-header" onclick="toggleRubric(3)">
+                        <span><strong>Calidad del trabajo</strong></span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="rubric-content" id="rubric-3">
+                        <div class="rubric-levels">
+                            <div class="level level-1">
+                                <div class="level-title">Nivel 1</div>
+                                <div class="level-desc">Trabajo incompleto o con muchos errores</div>
+                            </div>
+                            <div class="level level-2">
+                                <div class="level-title">Nivel 2</div>
+                                <div class="level-desc">Cumple requisitos mínimos con varios errores</div>
+                            </div>
+                            <div class="level level-3">
+                                <div class="level-title">Nivel 3</div>
+                                <div class="level-desc">Trabajo completo, organizado y con pocos errores</div>
+                            </div>
+                            <div class="level level-4">
+                                <div class="level-title">Nivel 4</div>
+                                <div class="level-desc">Trabajo excelente, creativo y sin errores</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h4><i class="fas fa-info-circle"></i> Cómo usar la rúbrica</h4>
+                    <p>Haz clic en cada criterio para desplegar los 4 niveles de desempeño. Utiliza esta rúbrica para evaluar tu progreso en cada área de aprendizaje.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-traffic-light"></i>
+                    <h2>Autoevaluación Tipo Semáforo</h2>
+                </div>
+                <p>Selecciona el color que mejor representa tu nivel de comprensión:</p>
+                
+                <div class="traffic-light-container">
+                    <div class="traffic-light">
+                        <div class="light red" onclick="selectLight('red')" id="light-red"></div>
+                        <div class="light yellow" onclick="selectLight('yellow')" id="light-yellow"></div>
+                        <div class="light green" onclick="selectLight('green')" id="light-green"></div>
+                    </div>
+                    
+                    <div class="light-labels">
+                        <div class="light-label" id="label-red">Rojo → "Aún necesito ayuda."</div>
+                        <div class="light-label" id="label-yellow">Amarillo → "Voy mejorando."</div>
+                        <div class="light-label" id="label-green">Verde → "Lo hago muy bien."</div>
+                    </div>
+                    
+                    <div class="selected-status" id="selected-status">
+                        <i class="fas fa-mouse-pointer"></i> Selecciona un color del semáforo para ver tu estado
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h4><i class="fas fa-lightbulb"></i> Interpretación del semáforo</h4>
+                    <p><span class="highlight">Rojo</span>: Necesito revisar el concepto y pedir ayuda. <span class="highlight">Amarillo</span>: Entiendo lo básico pero necesito practicar más. <span class="highlight">Verde</span>: Comprendo bien y puedo ayudar a otros.</p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-book-open"></i>
+                    <h2>Diario de Aprendizaje</h2>
+                </div>
+                <p>Reflexiona sobre tu proceso de aprendizaje. Escribe tus ideas y luego gira la tarjeta.</p>
+                
+                <div class="flip-card" id="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <i class="fas fa-pencil-alt diario-icon"></i>
+                            <h3>Diario de Reflexión</h3>
+                            <p>Haz clic en el botón para abrir tu diario y escribir sobre lo que has aprendido hoy.</p>
+                            <button class="flip-btn" onclick="flipCard()">
+                                <i class="fas fa-sync-alt"></i> Abrir Diario
+                            </button>
+                        </div>
+                        <div class="flip-card-back">
+                            <h3>Mi Reflexión de Hoy</h3>
+                            <textarea id="diario-text" placeholder="Escribe aquí tus reflexiones sobre lo aprendido, dificultades encontradas y logros alcanzados..."></textarea>
+                            <div class="date-display" id="current-date"></div>
+                            <button class="flip-btn" onclick="flipCard()">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h4><i class="fas fa-keyboard"></i> Consejos para tu diario</h4>
+                    <p>Escribe sobre: 1) Lo que aprendiste hoy, 2) Lo que te resultó difícil, 3) Cómo superaste los desafíos, 4) Qué te gustaría aprender después.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Sistema de Autoevaluación de Aprendizaje © 2023 | Herramienta educativa interactiva</p>
+        <p>Diseñado para fomentar la metacognición y el seguimiento del progreso académico</p>
+    </footer>
+    
+    <script>
+        // Funcionalidad para la rúbrica desplegable
+        function toggleRubric(id) {
+            const content = document.getElementById(`rubric-${id}`);
+            const icon = content.previousElementSibling.querySelector('i');
+            
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                content.style.maxHeight = '0';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                // Cerrar todos los demás
+                document.querySelectorAll('.rubric-content').forEach(item => {
+                    item.classList.remove('open');
+                    item.style.maxHeight = '0';
+                    const itemIcon = item.previousElementSibling.querySelector('i');
+                    if (itemIcon) itemIcon.style.transform = 'rotate(0deg)';
+                });
+                
+                content.classList.add('open');
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+        
+        // Inicializar la primera rúbrica como abierta
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar la fecha actual en el diario
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = `Fecha: ${now.toLocaleDateString('es-ES', options)}`;
+            
+            // Cargar diario guardado si existe
+            const savedDiary = localStorage.getItem('learningDiary');
+            if (savedDiary) {
+                document.getElementById('diario-text').value = savedDiary;
+            }
+            
+            // Configurar auto-guardado del diario
+            const diaryTextarea = document.getElementById('diario-text');
+            diaryTextarea.addEventListener('input', function() {
+                localStorage.setItem('learningDiary', this.value);
+            });
+        });
+        
+        // Funcionalidad para el semáforo
+        function selectLight(color) {
+            // Remover clase active de todas las luces y etiquetas
+            document.querySelectorAll('.light').forEach(light => {
+                light.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.light-label').forEach(label => {
+                label.classList.remove('active-label');
+            });
+            
+            // Activar la luz seleccionada
+            const light = document.getElementById(`light-${color}`);
+            const label = document.getElementById(`label-${color}`);
+            
+            if (light) light.classList.add('active');
+            if (label) label.classList.add('active-label');
+            
+            // Actualizar el estado seleccionado
+            const statusElement = document.getElementById('selected-status');
+            statusElement.className = 'selected-status';
+            
+            let icon = '';
+            let message = '';
+            let statusClass = '';
+            
+            switch(color) {
+                case 'red':
+                    icon = '<i class="fas fa-exclamation-circle"></i>';
+                    message = '<strong>Aún necesito ayuda</strong>. Considera revisar los conceptos y pedir ayuda al profesor o compañeros.';
+                    statusClass = 'status-red';
+                    break;
+                case 'yellow':
+                    icon = '<i class="fas fa-chart-line"></i>';
+                    message = '<strong>Voy mejorando</strong>. Vas por buen camino, pero aún necesitas practicar más para consolidar tu aprendizaje.';
+                    statusClass = 'status-yellow';
+                    break;
+                case 'green':
+                    icon = '<i class="fas fa-check-circle"></i>';
+                    message = '<strong>Lo hago muy bien</strong>. ¡Excelente! Has alcanzado un buen dominio. Considera ayudar a otros que puedan estar en rojo o amarillo.';
+                    statusClass = 'status-green';
+                    break;
+                default:
+                    icon = '<i class="fas fa-mouse-pointer"></i>';
+                    message = 'Selecciona un color del semáforo para ver tu estado';
+            }
+            
+            statusElement.classList.add(statusClass);
+            statusElement.innerHTML = `${icon} <span class="status-message">${message}</span>`;
+        }
+        
+        // Funcionalidad para el diario tipo flip card
+        function flipCard() {
+            const card = document.getElementById('flip-card');
+            if (card) {
+                card.classList.toggle('flipped');
+            }
+        }
+        
+        // Prevenir envío del formulario si se presiona Enter en el textarea
+        document.getElementById('diario-text').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
